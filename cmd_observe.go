@@ -322,7 +322,7 @@ func cmdObserve(args []string) {
 	projectID := fs.String("project-id", "", "Optional project ID to associate")
 	output := fs.String("output", "raw-walk.json", "File path to write the RawWalk JSON")
 	urlFlag := fs.String("url", "", "Target URL to start recording from")
-	fs.Parse(args)
+	_ = fs.Parse(args) // ExitOnError handles invalid flags.
 
 	targetURL := *urlFlag
 	if targetURL == "" {
