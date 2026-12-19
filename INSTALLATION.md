@@ -19,8 +19,7 @@ The QualityMax Local Agent (`qmax`) is a single binary CLI that:
 
 1. **Run the installer:**
    ```bash
-   cd local-agent
-   ./install.sh
+   bash install.sh
    ```
 
 2. **Log in:**
@@ -35,17 +34,15 @@ The QualityMax Local Agent (`qmax`) is a single binary CLI that:
 
 ### Building from Source
 
-Requires Go 1.22+:
+Requires Go 1.27.3+:
 
 ```bash
-cd local-agent/go
 go build -o qmax .
 ```
 
 Cross-compile for all platforms:
 
 ```bash
-cd local-agent/go
 make build-all
 ```
 
