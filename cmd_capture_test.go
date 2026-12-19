@@ -23,7 +23,7 @@ func TestBuildPlaywrightStorageState_WithCookiesNoLocalStorage(t *testing.T) {
 
 func TestBuildPlaywrightStorageState_LocalStorageOriginExtraction(t *testing.T) {
 	tests := []struct {
-		url          string
+		url            string
 		expectedOrigin string
 	}{
 		{"https://example.com/page/path", "https://example.com"},
@@ -303,11 +303,12 @@ func TestFindOrCreateAuthCategory_EmptyList(t *testing.T) {
 	var createCalled bool
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		if r.Method == "GET" {
+		switch r.Method {
+		case "GET":
 			_ = json.NewEncoder(w).Encode(map[string]interface{}{
 				"categories": []map[string]interface{}{},
 			})
-		} else if r.Method == "POST" {
+		case "POST":
 			createCalled = true
 			_ = json.NewEncoder(w).Encode(map[string]interface{}{
 				"category": map[string]interface{}{

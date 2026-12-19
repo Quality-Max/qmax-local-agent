@@ -1,5 +1,5 @@
 BINARY_NAME = qmax
-VERSION = 4.5.0
+VERSION = 4.6.0
 BUILD_DIR = build
 
 # Stamp the reproducible build SHA into the receipt module so every Exposure
@@ -42,6 +42,7 @@ build-all: clean
 	GOOS=darwin  GOARCH=amd64 go build -ldflags="$(LDFLAGS)" -o $(BUILD_DIR)/$(BINARY_NAME)-darwin-amd64 .
 	GOOS=darwin  GOARCH=arm64 go build -ldflags="$(LDFLAGS)" -o $(BUILD_DIR)/$(BINARY_NAME)-darwin-arm64 .
 	GOOS=linux   GOARCH=amd64 go build -ldflags="$(LDFLAGS)" -o $(BUILD_DIR)/$(BINARY_NAME)-linux-amd64 .
+	GOOS=linux   GOARCH=arm64 go build -ldflags="$(LDFLAGS)" -o $(BUILD_DIR)/$(BINARY_NAME)-linux-arm64 .
 	GOOS=windows GOARCH=amd64 go build -ldflags="$(LDFLAGS)" -o $(BUILD_DIR)/$(BINARY_NAME)-windows-amd64.exe .
 	@echo "Binaries built in $(BUILD_DIR)/"
 	@ls -lh $(BUILD_DIR)/

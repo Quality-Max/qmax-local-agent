@@ -110,17 +110,13 @@ func cmdCIRun(args []string) {
 		os.Exit(1)
 	}
 
-	// Resolve token: flag > env > config
-	resolvedToken := *token
-	if resolvedToken == "" {
-		resolvedToken = os.Getenv("QMAX_TOKEN")
-	}
-
-	cfg, err := LoadConfig()
+	// Resolve token: flag > environment > saved config.
+	cfg, err := LoadAuthConfig()
 	if err != nil {
 		cfg = &Config{}
 	}
 
+	resolvedToken := *token
 	if resolvedToken == "" {
 		resolvedToken = cfg.Token
 	}
@@ -132,7 +128,7 @@ func cmdCIRun(args []string) {
 	// Set token in config for this session
 	cfg.Token = resolvedToken
 
-	// Resolve API URL: flag > config > default
+	// Resolve API URL: flag > config/default.
 	resolvedAPIURL := *apiURL
 	if resolvedAPIURL == "" {
 		resolvedAPIURL = cfg.GetAPIBaseURL()
@@ -443,8 +439,8 @@ func ciOutputMarkdown(results []ciTestResult, projectID int, totalDuration float
 	}
 
 	sb.WriteString("## \U0001f9ea QualityMax Test Results\n\n")
-	sb.WriteString(fmt.Sprintf("**Project:** #%d | **Status:** %s %s | **Duration:** %.1fs\n\n",
-		projectID, statusIcon, overallStatus, totalDuration))
+	fmt.Fprintf(&sb, "**Project:** #%d | **Status:** %s %s | **Duration:** %.1fs\n\n",
+		projectID, statusIcon, overallStatus, totalDuration)
 
 	sb.WriteString("| Test | Status | Duration |\n")
 	sb.WriteString("|------|--------|----------|\n")
@@ -458,7 +454,7 @@ func ciOutputMarkdown(results []ciTestResult, projectID int, totalDuration float
 		if r.Status != "passed" {
 			icon = "\u274c Failed"
 		}
-		sb.WriteString(fmt.Sprintf("| %s | %s | %.1fs |\n", name, icon, r.Duration))
+		fmt.Fprintf(&sb, "| %s | %s | %.1fs |\n", name, icon, r.Duration)
 	}
 
 	// Failed test details
@@ -480,7 +476,7 @@ func ciOutputMarkdown(results []ciTestResult, projectID int, totalDuration float
 			if len(errMsg) > 500 {
 				errMsg = errMsg[:500] + "..."
 			}
-			sb.WriteString(fmt.Sprintf("**%s** (%.1fs)\n```\n%s\n```\n\n", name, r.Duration, errMsg))
+			fmt.Fprintf(&sb, "**%s** (%.1fs)\n```\n%s\n```\n\n", name, r.Duration, errMsg)
 		}
 	}
 
@@ -559,8 +555,8 @@ func ciWriteGitHubOutputs(results []ciTestResult, projectID int, totalDuration f
 				statusIcon = "\u274c"
 				overallLabel = "Failed"
 			}
-			sb.WriteString(fmt.Sprintf("**Project:** #%d | **Status:** %s %s | **Passed:** %d/%d | **Duration:** %.1fs",
-				projectID, statusIcon, overallLabel, passed, len(results), totalDuration))
+			fmt.Fprintf(&sb, "**Project:** #%d | **Status:** %s %s | **Passed:** %d/%d | **Duration:** %.1fs",
+				projectID, statusIcon, overallLabel, passed, len(results), totalDuration)
 			fmt.Fprintf(f, "%s\n", sb.String())
 			fmt.Fprintf(f, "QMAX_EOF\n")
 		}

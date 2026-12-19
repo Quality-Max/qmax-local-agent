@@ -1,6 +1,6 @@
 module github.com/Quality-Max/qmax-local-agent
 
-go 1.23
+go 1.27.3
 
 require (
 	github.com/Quality-Max/qmax-receipt v0.1.0

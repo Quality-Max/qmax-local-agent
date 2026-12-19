@@ -446,9 +446,9 @@ func pollExecution(cfg *Config, apiURL, executionID string, jsonOut bool) {
 // =============================================================================
 
 func mustLoadConfig() *Config {
-	cfg, err := LoadConfig()
+	cfg, err := LoadAuthConfig()
 	if err != nil || cfg.Token == "" {
-		fmt.Fprintln(os.Stderr, "Error: not logged in. Run `qmax login` first.")
+		fmt.Fprintln(os.Stderr, "Error: not logged in. Set QMAX_TOKEN or run `qmax login` first.")
 		os.Exit(1)
 	}
 	return cfg

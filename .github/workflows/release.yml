@@ -17,7 +17,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.23"
+          go-version: "1.27.3"
 
       - name: Test
         run: go test ./...
@@ -31,14 +31,18 @@ jobs:
           GOOS=darwin  GOARCH=amd64 go build -ldflags="$LDFLAGS" -o build/qmax-darwin-amd64 .
           GOOS=darwin  GOARCH=arm64 go build -ldflags="$LDFLAGS" -o build/qmax-darwin-arm64 .
           GOOS=linux   GOARCH=amd64 go build -ldflags="$LDFLAGS" -o build/qmax-linux-amd64 .
+          GOOS=linux   GOARCH=arm64 go build -ldflags="$LDFLAGS" -o build/qmax-linux-arm64 .
           GOOS=windows GOARCH=amd64 go build -ldflags="$LDFLAGS" -o build/qmax-windows-amd64.exe .
+          (cd build && sha256sum qmax-* > SHA256SUMS)
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: |
+            build/SHA256SUMS
             build/qmax-darwin-amd64
             build/qmax-darwin-arm64
             build/qmax-linux-amd64
+            build/qmax-linux-arm64
             build/qmax-windows-amd64.exe

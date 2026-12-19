@@ -37,50 +37,40 @@ esac
 BINARY_NAME="qmax-${OS}-${ARCH}"
 echo "Detected: ${OS}/${ARCH}"
 
-# Get installation directory
 INSTALL_DIR="${HOME}/.qmax"
-CONFIG_DIR="${HOME}/.qmax"
-echo "Installing to: $INSTALL_DIR"
-echo ""
-
-# Create directories
 mkdir -p "$INSTALL_DIR"
-mkdir -p "$CONFIG_DIR"
-chmod 700 "$CONFIG_DIR"
-
-# Determine version to install
-if [ -n "$QMAX_VERSION" ]; then
-    VERSION="$QMAX_VERSION"
-    DOWNLOAD_URL="https://github.com/$REPO/releases/download/${VERSION}/${BINARY_NAME}"
-    echo "Installing version: $VERSION"
+chmod 700 "$INSTALL_DIR"
+BASE="https://github.com/$REPO/releases"
+if [ -n "${QMAX_VERSION:-}" ]; then
+    BASE="$BASE/download/$QMAX_VERSION"
 else
-    DOWNLOAD_URL="https://github.com/$REPO/releases/latest/download/${BINARY_NAME}"
-    echo "Installing latest version..."
+    BASE="$BASE/latest/download"
 fi
 
-# Download binary
-echo "Downloading $BINARY_NAME..."
-if command -v curl &> /dev/null; then
-    HTTP_CODE=$(curl -sL -w "%{http_code}" -o "$INSTALL_DIR/qmax" "$DOWNLOAD_URL")
-    if [ "$HTTP_CODE" -ne 200 ]; then
-        rm -f "$INSTALL_DIR/qmax"
-        echo "Error: Download failed (HTTP $HTTP_CODE)"
-        echo "Check available releases at: https://github.com/$REPO/releases"
-        exit 1
+download() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL "$BASE/$1" -o "$2"
+    else
+        wget -qO "$2" "$BASE/$1"
     fi
-elif command -v wget &> /dev/null; then
-    if ! wget -q -O "$INSTALL_DIR/qmax" "$DOWNLOAD_URL"; then
-        rm -f "$INSTALL_DIR/qmax"
-        echo "Error: Download failed"
-        echo "Check available releases at: https://github.com/$REPO/releases"
-        exit 1
-    fi
+}
+
+tmp=$(mktemp -d "$INSTALL_DIR/.install.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+download SHA256SUMS "$tmp/SHA256SUMS"
+download "$BINARY_NAME" "$tmp/qmax"
+expected=$(awk -v file="$BINARY_NAME" '$2 == file { print $1 }' "$tmp/SHA256SUMS")
+if command -v sha256sum >/dev/null 2>&1; then
+    actual=$(sha256sum "$tmp/qmax")
 else
-    echo "Error: curl or wget is required"
+    actual=$(shasum -a 256 "$tmp/qmax")
+fi
+if [[ ! "$expected" =~ ^[a-f0-9]{64}$ || "${actual%% *}" != "$expected" ]]; then
+    echo "Checksum verification failed for $BINARY_NAME" >&2
     exit 1
 fi
-
-chmod +x "$INSTALL_DIR/qmax"
+chmod 755 "$tmp/qmax"
+mv -f "$tmp/qmax" "$INSTALL_DIR/qmax"
 echo "Binary installed to: $INSTALL_DIR/qmax"
 
 # Create symlink in /usr/local/bin (requires sudo)

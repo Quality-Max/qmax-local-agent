@@ -26,10 +26,10 @@ curl -fsSL https://raw.githubusercontent.com/Quality-Max/qmax-local-agent/main/i
 
 This detects your OS and architecture, downloads the correct binary from GitHub Releases, and installs it to `~/.qmax/`.
 
-To install a specific version:
+The installer verifies SHA-256 before replacing the binary. Choose a release with `SHA256SUMS` (v4.6.0 or later).
 
 ```bash
-QMAX_VERSION=v3.0.0 curl -fsSL https://raw.githubusercontent.com/Quality-Max/qmax-local-agent/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Quality-Max/qmax-local-agent/main/install.sh | QMAX_VERSION=v4.6.0 bash
 ```
 
 ### Download binary manually
@@ -46,13 +46,16 @@ curl -fsSL -o qmax https://github.com/Quality-Max/qmax-local-agent/releases/late
 # Linux x86_64
 curl -fsSL -o qmax https://github.com/Quality-Max/qmax-local-agent/releases/latest/download/qmax-linux-amd64
 
+# Linux ARM64
+curl -fsSL -o qmax https://github.com/Quality-Max/qmax-local-agent/releases/latest/download/qmax-linux-arm64
+
 chmod +x qmax
 sudo mv qmax /usr/local/bin/
 ```
 
 ### Build from source
 
-Requires Go 1.23+:
+Requires Go 1.27.3+:
 
 ```bash
 git clone https://github.com/Quality-Max/qmax-local-agent.git
