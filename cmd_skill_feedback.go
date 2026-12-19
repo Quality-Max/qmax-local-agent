@@ -23,6 +23,14 @@ func cmdSkillFeedback(args []string) {
 		printSkillFeedbackUsage()
 		return
 	}
+	if args[0] == "--check-auth" {
+		if err := checkSkillFeedbackAuth(); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Println("skill-feedback authentication ready")
+		return
+	}
 
 	skillName := args[0]
 	if !strings.HasSuffix(skillName, "-qm") {
@@ -98,6 +106,19 @@ func cmdSkillFeedback(args []string) {
 	}
 }
 
+// checkSkillFeedbackAuth exercises the same local auth path as a submission
+// without making a request or exposing the resolved credential.
+func checkSkillFeedbackAuth() error {
+	cfg, err := LoadAuthConfig()
+	if err != nil {
+		return fmt.Errorf("load authentication: %w", err)
+	}
+	if cfg.Token == "" {
+		return fmt.Errorf("not authenticated; set QMAX_TOKEN or run `qmax login` first")
+	}
+	return nil
+}
+
 // detectPRFromGit best-effort extracts the current branch's PR URL via `gh pr view --json url`.
 // Returns empty string if gh is not installed or no PR exists.
 func detectPRFromGit() string {
@@ -118,6 +139,7 @@ real-world usage, not just our internal dogfooding.
 Skill name must end with -qm.
 
 Flags:
+  --check-auth     Validate local authentication without sending feedback
   --good           Skill helped (default: --bad, since useful negatives are rarer)
   --bad            Skill missed a pattern, hallucinated, or wasn't invoked
   --pr URL         PR URL (auto-detected via "gh pr view" if omitted)

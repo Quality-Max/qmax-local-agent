@@ -142,3 +142,118 @@ func TestLoadConfig_InvalidJSON(t *testing.T) {
 		t.Fatal("expected error for invalid JSON, got nil")
 	}
 }
+
+func TestLoadAuthConfig_EnvironmentTokenTakesPrecedenceWithoutPersistence(t *testing.T) {
+	tmp := t.TempDir()
+	t.Setenv("HOME", tmp)
+	t.Setenv("QMAX_TOKEN", "")
+
+	saved := &Config{Token: "saved-auth-placeholder", APIURL: "https://staging.example.test"}
+	if err := saved.Save(); err != nil {
+		t.Fatalf("Save failed: %v", err)
+	}
+
+	t.Setenv("QMAX_TOKEN", "environment-auth-placeholder")
+	runtimeConfig, err := LoadAuthConfig()
+	if err != nil {
+		t.Fatalf("LoadAuthConfig failed: %v", err)
+	}
+	if runtimeConfig.Token != "environment-auth-placeholder" {
+		t.Fatal("expected environment authentication to take precedence")
+	}
+	if runtimeConfig.APIURL != saved.APIURL {
+		t.Fatalf("APIURL: got %q, want %q", runtimeConfig.APIURL, saved.APIURL)
+	}
+
+	if err := runtimeConfig.Save(); err != nil {
+		t.Fatalf("Save of runtime config failed: %v", err)
+	}
+	t.Setenv("QMAX_TOKEN", "")
+	persisted, err := LoadConfig()
+	if err != nil {
+		t.Fatalf("LoadConfig failed: %v", err)
+	}
+	if persisted.Token != saved.Token {
+		t.Fatal("environment authentication must not be persisted")
+	}
+}
+
+func TestLoadAuthConfig_FallsBackToSavedToken(t *testing.T) {
+	tmp := t.TempDir()
+	t.Setenv("HOME", tmp)
+	t.Setenv("QMAX_TOKEN", "")
+
+	saved := &Config{Token: "saved-auth-placeholder"}
+	if err := saved.Save(); err != nil {
+		t.Fatalf("Save failed: %v", err)
+	}
+
+	runtimeConfig, err := LoadAuthConfig()
+	if err != nil {
+		t.Fatalf("LoadAuthConfig failed: %v", err)
+	}
+	if runtimeConfig.Token != saved.Token {
+		t.Fatal("expected saved authentication fallback")
+	}
+	if runtimeConfig.APIURL != defaultAPIURL {
+		t.Fatalf("APIURL: got %q, want production default", runtimeConfig.APIURL)
+	}
+}
+
+func TestLoadAuthConfig_EnvironmentTokenSurvivesInvalidSavedConfig(t *testing.T) {
+	tmp := t.TempDir()
+	t.Setenv("HOME", tmp)
+	t.Setenv("QMAX_TOKEN", "environment-auth-placeholder")
+
+	dir, err := ConfigDir()
+	if err != nil {
+		t.Fatalf("ConfigDir failed: %v", err)
+	}
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatalf("MkdirAll failed: %v", err)
+	}
+	path, err := ConfigPath()
+	if err != nil {
+		t.Fatalf("ConfigPath failed: %v", err)
+	}
+	if err := os.WriteFile(path, []byte("not-json"), 0600); err != nil {
+		t.Fatalf("WriteFile failed: %v", err)
+	}
+
+	runtimeConfig, err := LoadAuthConfig()
+	if err != nil {
+		t.Fatalf("LoadAuthConfig failed: %v", err)
+	}
+	if runtimeConfig.Token != "environment-auth-placeholder" {
+		t.Fatal("expected environment authentication despite invalid saved config")
+	}
+	if runtimeConfig.APIURL != defaultAPIURL {
+		t.Fatalf("APIURL: got %q, want production default", runtimeConfig.APIURL)
+	}
+}
+
+func TestCheckSkillFeedbackAuth_UsesEnvironmentWithoutSavedConfig(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("QMAX_TOKEN", "environment-auth-placeholder")
+
+	if err := checkSkillFeedbackAuth(); err != nil {
+		t.Fatalf("checkSkillFeedbackAuth failed: %v", err)
+	}
+
+	path, err := ConfigPath()
+	if err != nil {
+		t.Fatalf("ConfigPath failed: %v", err)
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatal("authentication readiness check must not create a config file")
+	}
+}
+
+func TestCheckSkillFeedbackAuth_RejectsMissingAuthentication(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("QMAX_TOKEN", "")
+
+	if err := checkSkillFeedbackAuth(); err == nil {
+		t.Fatal("expected missing authentication to fail readiness check")
+	}
+}

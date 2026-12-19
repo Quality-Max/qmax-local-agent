@@ -110,17 +110,13 @@ func cmdCIRun(args []string) {
 		os.Exit(1)
 	}
 
-	// Resolve token: flag > env > config
-	resolvedToken := *token
-	if resolvedToken == "" {
-		resolvedToken = os.Getenv("QMAX_TOKEN")
-	}
-
-	cfg, err := LoadConfig()
+	// Resolve token: flag > environment > saved config.
+	cfg, err := LoadAuthConfig()
 	if err != nil {
 		cfg = &Config{}
 	}
 
+	resolvedToken := *token
 	if resolvedToken == "" {
 		resolvedToken = cfg.Token
 	}
@@ -132,7 +128,7 @@ func cmdCIRun(args []string) {
 	// Set token in config for this session
 	cfg.Token = resolvedToken
 
-	// Resolve API URL: flag > config > default
+	// Resolve API URL: flag > config/default.
 	resolvedAPIURL := *apiURL
 	if resolvedAPIURL == "" {
 		resolvedAPIURL = cfg.GetAPIBaseURL()

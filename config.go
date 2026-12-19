@@ -15,6 +15,9 @@ type Config struct {
 	AgentID            string `json:"agent_id,omitempty"`
 	APIKey             string `json:"api_key,omitempty"`
 	RegistrationSecret string `json:"registration_secret,omitempty"`
+
+	persistedToken       string
+	tokenFromEnvironment bool
 }
 
 const (
@@ -60,7 +63,35 @@ func LoadConfig() (*Config, error) {
 	if err := json.Unmarshal(data, &cfg); err != nil {
 		return nil, fmt.Errorf("parse config: %w", err)
 	}
+	cfg.persistedToken = cfg.Token
 	return &cfg, nil
+}
+
+// LoadAuthConfig loads configuration for authenticated, non-interactive CLI
+// commands. QMAX_TOKEN overrides the saved OAuth token for this process only;
+// the production API remains the default when no API URL has been saved.
+func LoadAuthConfig() (*Config, error) {
+	environmentToken := os.Getenv("QMAX_TOKEN")
+	cfg, err := LoadConfig()
+	if err != nil {
+		if environmentToken != "" {
+			return &Config{
+				Token:                environmentToken,
+				APIURL:               defaultAPIURL,
+				tokenFromEnvironment: true,
+			}, nil
+		}
+		return nil, err
+	}
+
+	if environmentToken != "" {
+		cfg.Token = environmentToken
+		cfg.tokenFromEnvironment = true
+	}
+	if cfg.APIURL == "" {
+		cfg.APIURL = defaultAPIURL
+	}
+	return cfg, nil
 }
 
 // Save writes the config to ~/.qmax/config.json with secure permissions.
@@ -74,7 +105,11 @@ func (c *Config) Save() error {
 		return fmt.Errorf("create config directory: %w", err)
 	}
 
-	data, err := json.MarshalIndent(c, "", "  ")
+	persisted := *c
+	if c.tokenFromEnvironment {
+		persisted.Token = c.persistedToken
+	}
+	data, err := json.MarshalIndent(&persisted, "", "  ")
 	if err != nil {
 		return fmt.Errorf("marshal config: %w", err)
 	}

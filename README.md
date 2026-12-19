@@ -52,7 +52,7 @@ sudo mv qmax /usr/local/bin/
 
 ### Build from source
 
-Requires Go 1.23+:
+Requires Go 1.27.3+:
 
 ```bash
 git clone https://github.com/Quality-Max/qmax-local-agent.git

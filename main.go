@@ -83,6 +83,8 @@ func dispatch(cmd string) {
 		cmdLogin(os.Args[2:])
 	case "capture":
 		cmdCapture(os.Args[2:])
+	case "observe":
+		cmdObserve(os.Args[2:])
 	case "projects":
 		cmdProjects(os.Args[2:])
 	case "status":
@@ -136,6 +138,7 @@ Commands:
   run        Start the agent daemon (poll for test assignments)
   login      Authenticate with QualityMax via browser OAuth
   capture    Launch Chrome, capture cookies, upload as auth data
+  observe    Guided Discovery: record a human-walked flow → RawWalk JSON (local only)
   projects   List available projects
   test       Test operations (cases, scripts, run, generate, status)
   crawl      AI-powered crawl (start, status, results, jobs)

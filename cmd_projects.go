@@ -12,9 +12,9 @@ func cmdProjects(args []string) {
 	jsonOut := fs.Bool("json", false, "Output raw JSON")
 	_ = fs.Parse(args)
 
-	cfg, err := LoadConfig()
+	cfg, err := LoadAuthConfig()
 	if err != nil || cfg.Token == "" {
-		fmt.Fprintln(os.Stderr, "Error: not logged in. Run `qmax login` first.")
+		fmt.Fprintln(os.Stderr, "Error: not logged in. Set QMAX_TOKEN or run `qmax login` first.")
 		os.Exit(1)
 	}
 
