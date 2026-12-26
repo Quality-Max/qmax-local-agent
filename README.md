@@ -8,7 +8,7 @@ This is the `qmax` CLI and local execution agent. For the separate QA-focused AI
 
 Cross-platform CLI for running [QualityMax](https://qualitymax.io) Playwright tests locally.
 
-- **Run** as a daemon to poll and execute Playwright tests from QualityMax cloud
+- **Run** as a daemon to poll and execute Playwright tests from [QualityMax Cloud](https://docs.qualitymax.io/qualitymax-cloud/). The browser runs on your machine and sends results and available artifacts back to the project.
 - **Crawl** websites behind firewalls, VPNs, and localhost with AI-powered discovery
 - **Capture** browser cookies for authenticated test scenarios
 - **Authenticate** via browser-based OAuth login
